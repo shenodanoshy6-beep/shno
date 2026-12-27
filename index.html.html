@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#04100f" />
+  <title>شينو أرينا | Sheno Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #04100f;
+      --card-bg: #081c1a;
+      --card-border: #113a35;
+      --gold: #d4af37;
+      --gold-light: #f3d36b;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cairo', sans-serif;
+      color: #ffffff;
+      background: radial-gradient(circle at top, #0a2926 0%, var(--bg-dark) 72%);
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    .font-display { font-family: 'Inter', 'Cairo', sans-serif; }
+
+    /* Intro Splash Animation */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: #04100f;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #intro-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .intro-stage {
+      position: relative;
+      width: 260px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-light {
+      position: absolute;
+      top: -190px;
+      width: 56px;
+      height: 44px;
+      background: linear-gradient(180deg, #16302d, #081c1a);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.35), 0 18px 40px rgba(16, 185, 129, 0.25);
+    }
+    .intro-light::after {
+      content: '';
+      position: absolute;
+      bottom: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 34px;
+      background: linear-gradient(180deg, #cbd5e1, #334155);
+      border-radius: 4px;
+    }
+    .intro-light span {
+      background: #fef08a;
+      border-radius: 2px;
+      box-shadow: 0 0 8px #fef08a;
+    }
+    .intro-light.left { left: 22px; animation: dropLightLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .intro-light.right { right: 22px; animation: dropLightRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards; }
+
+    @keyframes dropLightLeft {
+      0% { top: -185px; opacity: 0; transform: rotate(-28deg); }
+      75% { top: 24px; opacity: 1; transform: rotate(-16deg); }
+      100% { top: 18px; opacity: 1; transform: rotate(-18deg); }
+    }
+    @keyframes dropLightRight {
+      0% { top: -185px; opacity: 0; transform: rotate(28deg); }
+      75% { top: 24px; opacity: 1; transform: rotate(16deg); }
+      100% { top: 18px; opacity: 1; transform: rotate(18deg); }
+    }
+
+    .intro-ball {
+      position: absolute;
+      top: -220px;
+      font-size: 68px;
+      line-height: 1;
+      filter: drop-shadow(0 12px 24px rgba(16, 185, 129, 0.5));
+      animation: dropBallSettle 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) 0.62s forwards;
+    }
+    .intro-stadium {
+      position: absolute;
+      top: -180px;
+      width: 210px;
+      height: 78px;
+      opacity: 0;
+      filter: drop-shadow(0 10px 22px rgba(16, 185, 129, 0.35));
+      animation: dropStadiumSettle 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    }
+    @keyframes dropStadiumSettle {
+      0% { top: -180px; opacity: 0; transform: scale(0.7); }
+      72% { top: 118px; opacity: 1; transform: scale(1.04); }
+      100% { top: 110px; opacity: 1; transform: scale(1); }
+    }
+    @keyframes dropBallSettle {
+      0% { top: -220px; opacity: 0; transform: scale(0.55) rotate(-180deg); }
+      58% { top: 96px; opacity: 1; transform: scale(1.08, 0.92) rotate(0deg); }
+      78% { top: 72px; transform: scale(0.96, 1.04) rotate(8deg); }
+      100% { top: 80px; opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .intro-title {
+      margin-top: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #fff;
+      opacity: 0;
+      animation: fadeUpIntro 0.5s ease 1.3s forwards;
+    }
+    .intro-title span { color: var(--gold); }
+    @keyframes fadeUpIntro {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Theme Surfaces */
+    .arena-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .hero-banner {
+      background: radial-gradient(circle at 50% 42%, #0e4a43 0%, #07221f 58%, #051614 100%);
+      border: 1px solid #164e48;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 60px rgba(16, 185, 129, 0.08);
+    }
+    .btn-play-main {
+      background: linear-gradient(90deg, #0ea5e9 0%, #10b981 100%);
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.38);
+      transition: transform 0.15s ease;
+    }
+    .btn-play-main:active { transform: scale(0.97); }
+
+    .btn-sub-gold {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+    .coins-pill {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+    }
+    .bottom-nav {
+      background: #030b0a;
+      border-top: 1px solid #102a27;
+    }
+    .nav-item {
+      color: #94a3b8;
+      border-top: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-item.active {
+      color: #10b981;
+      border-top-color: #10b981;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.18) 0%, transparent 100%);
+    }
+    .view-anim { animation: viewIn 0.22s ease; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Penalty-style Scoreboard Dots */
+    .p-card {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid #113a35;
+      transition: all 0.25s ease;
+    }
+    .p-card.active-turn {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.12);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+    }
+    .p-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      transition: all 0.2s ease;
+    }
+    .p-dot.ok {
+      background: #10b981;
+      border-color: #6ee7b7;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+    .p-dot.no {
+      background: #ef4444;
+      border-color: #fca5a5;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Splash Animation -->
+  <div id="intro-screen">
+    <div class="intro-stage">
+      <div class="intro-light left">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div class="intro-light right">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <svg class="intro-stadium" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" aria-label="Stadium">
+        <path d="M18 32 Q110 86 202 32 L188 62 Q110 92 32 62 Z" fill="#0f3d38" stroke="#d4af37" stroke-width="3" />
+        <ellipse cx="110" cy="32" rx="78" ry="22" fill="#0b463d" stroke="#10b981" stroke-width="2.5" />
+        <ellipse cx="110" cy="32" rx="50" ry="13" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />
+        <line x1="110" y1="10" x2="110" y2="54" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />
+      </svg>
+      <div class="intro-ball">⚽</div>
+    </div>
+    <div class="intro-title">SHENO <span>ARENA</span></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden px-5 py-2.5 rounded-full bg-[#081c1a] border border-[#d4af37]/75 text-[#f3d36b] text-xs sm:text-sm font-bold shadow-2xl whitespace-nowrap"></div>
+
+  <div class="max-w-lg mx-auto px-3.5 sm:px-4 pt-3">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between gap-2 mb-3">
+      <button onclick="switchTab('profile')" class="arena-card flex items-center gap-2.5 rounded-full py-1.5 pl-4 pr-1.5 hover:border-[#10b981]/60 transition active:scale-95">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#10b981] to-[#065f46] border-2 border-[#d4af37] flex items-center justify-center text-base shrink-0">⚽</div>
+        <div class="text-right leading-tight">
+          <div id="header-player-name" class="text-sm font-extrabold text-white">شنودة</div>
+          <div class="text-[10px] font-bold text-[#10b981] font-display">ID: #29934</div>
+        </div>
+      </button>
+
+      <button onclick="openShopModal()" class="coins-pill flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-display font-black text-sm hover:scale-105 transition active:scale-95">
+        <span id="coins-display">190</span>
+        <span class="text-base">🪙</span>
+      </button>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home" class="view-anim space-y-3.5">
+      <!-- Quick action row: 4 buttons ONLY (NO +30 button) -->
+      <div class="grid grid-cols-4 gap-2">
+        <button onclick="openShopModal()" class="arena-card rounded-xl py-2.5 px-1 text-center text-xs font-bold text-slate-200 hover:border-[#d4af37]/60 transition active:scale-95">المتجر</button>
+        <button onclick="openClubModal()" class="arena-card rounded-xl py-2.5 px-1 text-center text-xs font-bold text-slate-200 hover:border-[#10b981]/60 transition active:scale-95">النادي</button>
+        <button onclick="openMissionsModal()" class="arena-card rounded-xl py-2.5 px-1 text-center text-xs font-bold text-slate-200 hover:border-[#10b981]/60 transition active:scale-95">المهام</button>
+        <button onclick="openNotificationsModal()" class="arena-card rounded-xl py-2.5 px-1 text-center text-xs font-bold text-slate-200 hover:border-[#10b981]/60 transition active:scale-95">إشعارات</button>
+      </div>
+
+      <!-- Hero Banner with Full Inline SVG Logo -->
+      <section class="hero-banner rounded-3xl px-4 pt-9 pb-7 text-center relative overflow-hidden">
+        <button onclick="openWhatsNewModal()" class="absolute top-3.5 left-3.5 bg-black/40 border border-white/15 text-slate-200 text-[11px] font-bold px-3 py-1 rounded-full hover:border-[#d4af37]/60 hover:text-[#f3d36b] transition">
+          ✨ إيه الجديد؟
+        </button>
+
+        <div class="w-56 h-36 mx-auto mb-1 flex items-center justify-center">
+          <svg viewBox="0 0 280 180" class="w-full h-full drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg" aria-label="SHENO ARENA Logo">
+            <defs>
+              <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#9e7215" />
+                <stop offset="50%" stop-color="#f7dc79" />
+                <stop offset="100%" stop-color="#9e7215" />
+              </linearGradient>
+              <linearGradient id="stadiumWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0f3d38" />
+                <stop offset="100%" stop-color="#051715" />
+              </linearGradient>
+              <radialGradient id="lightGlowL" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Light glows -->
+            <circle cx="58" cy="40" r="34" fill="url(#lightGlowL)" />
+            <circle cx="222" cy="40" r="34" fill="url(#lightGlowL)" />
+
+            <!-- Left floodlight tower -->
+            <line x1="62" y1="62" x2="72" y2="104" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+            <g transform="rotate(-18 56 44)">
+              <rect x="36" y="26" width="40" height="32" rx="6" fill="#0f172a" stroke="#d4af37" stroke-width="2.5" />
+              <circle cx="46" cy="36" r="3.5" fill="#fef08a" />
+              <circle cx="56" cy="36" r="3.5" fill="#fef08a" />
+              <circle cx="66" cy="36" r="3.5" fill="#fef08a" />
+              <circle cx="46" cy="48" r="3.5" fill="#fef08a" />
+              <circle cx="56" cy="48" r="3.5" fill="#fef08a" />
+              <circle cx="66" cy="48" r="3.5" fill="#fef08a" />
+            </g>
+
+            <!-- Right floodlight tower -->
+            <line x1="218" y1="62" x2="208" y2="104" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+            <g transform="rotate(18 224 44)">
+              <rect x="204" y="26" width="40" height="32" rx="6" fill="#0f172a" stroke="#d4af37" stroke-width="2.5" />
+              <circle cx="214" cy="36" r="3.5" fill="#fef08a" />
+              <circle cx="224" cy="36" r="3.5" fill="#fef08a" />
+              <circle cx="234" cy="36" r="3.5" fill="#fef08a" />
+              <circle cx="214" cy="48" r="3.5" fill="#fef08a" />
+              <circle cx="224" cy="48" r="3.5" fill="#fef08a" />
+              <circle cx="234" cy="48" r="3.5" fill="#fef08a" />
+            </g>
+
+            <!-- Stadium bowl -->
+            <path d="M44 102 Q140 156 236 102 L222 132 Q140 166 58 132 Z" fill="url(#stadiumWall)" stroke="url(#goldRibbon)" stroke-width="3" />
+            <ellipse cx="140" cy="102" rx="74" ry="24" fill="#0b463d" stroke="#10b981" stroke-width="2" />
+            <ellipse cx="140" cy="102" rx="50" ry="15" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <line x1="140" y1="78" x2="140" y2="126" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+
+            <!-- Football in center -->
+            <circle cx="140" cy="68" r="32" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
+            <polygon points="140,48 156,59 150,78 130,78 124,59" fill="#0f172a" />
+            <line x1="140" y1="36" x2="140" y2="48" stroke="#0f172a" stroke-width="2.5" />
+            <line x1="170" y1="56" x2="156" y2="59" stroke="#0f172a" stroke-width="2.5" />
+            <line x1="110" y1="56" x2="124" y2="59" stroke="#0f172a" stroke-width="2.5" />
+            <line x1="158" y1="90" x2="150" y2="78" stroke="#0f172a" stroke-width="2.5" />
+            <line x1="122" y1="90" x2="130" y2="78" stroke="#0f172a" stroke-width="2.5" />
+
+            <!-- Gold ribbon -->
+            <path d="M26 130 L254 130 L240 162 L40 162 Z" fill="url(#goldRibbon)" stroke="#422006" stroke-width="2.5" />
+            <text x="140" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="900" fill="#04100f" letter-spacing="1.5">SHENO ARENA</text>
+          </svg>
+        </div>
+
+        <h1 class="font-display font-black text-3xl sm:text-4xl tracking-wider text-white drop-shadow-lg">SHENO ARENA</h1>
+        <p class="text-slate-200/90 text-sm sm:text-base font-semibold mt-1.5">أثبت إنك ملك الكورة وتحدّ أصدقاءك الآن</p>
+      </section>
+
+      <!-- Main Action Row -->
+      <div class="grid grid-cols-[1fr_92px] gap-2.5">
+        <button onclick="openView('view-games')" class="btn-play-main rounded-2xl py-4 px-4 text-white font-black text-lg sm:text-xl flex items-center justify-center gap-2.5">
+          <span>⚽</span>
+          <span>العب الآن</span>
+          <span class="text-base opacity-90">◀</span>
+        </button>
+
+        <button id="daily-btn" onclick="claimDailyBonus()" class="arena-card rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-slate-100 hover:border-[#d4af37]/70 transition active:scale-95 relative">
+          <span id="daily-dot" class="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#f3d36b] animate-pulse"></span>
+          <span class="text-xl text-[#f3d36b]">🎁</span>
+          <span id="daily-label" class="text-[11px] font-extrabold leading-tight text-center">هدية اليوم</span>
+        </button>
+      </div>
+
+      <!-- Sub Row -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="openView('view-games')" class="arena-card rounded-2xl py-3.5 px-3 text-sm sm:text-base font-extrabold text-white flex items-center justify-center gap-2 hover:border-[#10b981]/60 transition active:scale-95">
+          <span>🏆</span>
+          <span>المسابقات</span>
+        </button>
+        <button onclick="switchTab('leaderboard')" class="btn-sub-gold rounded-2xl py-3.5 px-3 text-sm sm:text-base font-extrabold text-[#f3d36b] flex items-center justify-center gap-2 hover:border-[#d4af37] transition active:scale-95">
+          <span>🏅</span>
+          <span>التصنيفات</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- STEP 1: 6 MINI-GAMES -->
+    <section id="view-games" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-black text-lg sm:text-xl text-white">اختر اللعبة (6 ألعاب)</h2>
+            <p class="text-[11px] text-[#10b981] font-bold">اختر اللعبة ثم البطولة ثم طريقة اللعب</p>
+          </div>
+          <button onclick="switchTab('home')" class="bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">رجوع</button>
+        </div>
+        <div id="games-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- STEP 2: 7 LEAGUES / MATCHUPS -->
+    <section id="view-leagues" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 id="leagues-heading" class="font-black text-lg sm:text-xl text-white">اختر البطولة</h2>
+            <p class="text-[11px] text-[#f3d36b] font-bold">بنك أسئلة مفصول 100% — كل بطولة لها أسئلتها فقط</p>
+          </div>
+          <button onclick="openView('view-games')" class="bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">رجوع</button>
+        </div>
+        <div id="leagues-grid" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3: 3 PLAY MODES + STANDALONE "فهم اللعبة" AT BOTTOM -->
+    <section id="view-modes" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="modes-heading" class="font-black text-lg text-white">اختر طريقة اللعب</h2>
+            <p id="modes-sub" class="text-[11px] text-[#10b981] font-bold"></p>
+          </div>
+          <button onclick="openView('view-leagues')" class="bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">رجوع</button>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="openFriendSetup('لعب مع صاحبك')" class="w-full arena-card rounded-2xl p-4 text-right hover:border-[#10b981] transition active:scale-[0.98]">
+            <div class="font-extrabold text-base text-white">👥 لعب مع صاحبك</div>
+            <div class="text-xs text-slate-300 mt-0.5">اكتب اسمك واسم صاحبك • نظام ضربات الجزاء (من 10)</div>
+          </button>
+
+          <button onclick="openFriendSetup('لعب على الكمبيوتر')" class="w-full arena-card rounded-2xl p-4 text-right hover:border-purple-400 transition active:scale-[0.98]">
+            <div class="font-extrabold text-base text-white">💻 لعب على الكمبيوتر</div>
+            <div class="text-xs text-slate-300 mt-0.5">يظهر اسمك واسم خصمك واسم اللعبة — دعم الكيبورد (1-4)</div>
+          </button>
+
+          <button onclick="openFriendSetup('لعب أونلاين')" class="w-full arena-card rounded-2xl p-4 text-right hover:border-sky-400 transition active:scale-[0.98]">
+            <div class="font-extrabold text-base text-white">🌐 لعب أونلاين</div>
+            <div class="text-xs text-slate-300 mt-0.5">مواجهة سريعة بحسم مبكر في نفس البطولة المختارة</div>
+          </button>
+        </div>
+
+        <!-- Standalone Explain Button BELOW all three modes -->
+        <div class="pt-3 border-t border-white/10">
+          <button onclick="openExplainView()" class="w-full btn-sub-gold rounded-2xl p-3.5 text-center hover:border-[#f3d36b] transition active:scale-[0.98]">
+            <div class="font-extrabold text-base text-[#f3d36b]">📖 فهم اللعبة</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">شرح قواعد هذه اللعبة فقط داخل البطولة المختارة</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRIEND / PLAYERS NAME SETUP -->
+    <section id="view-friend" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="setup-heading" class="font-black text-lg text-white">👥 أسماء اللاعبين</h2>
+          <button onclick="openView('view-modes')" class="bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">رجوع</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">اسمك:</label>
+            <input id="p1-name-input" type="text" maxlength="20" value="شنودة" class="w-full bg-black/45 border border-[#113a35] rounded-xl px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-[#10b981]" />
+          </div>
+          <div>
+            <label id="p2-name-label" class="block text-xs font-bold text-slate-300 mb-1">اسم صاحبك / الخصم:</label>
+            <input id="p2-name-input" type="text" maxlength="20" placeholder="مثلاً: يوسف" class="w-full bg-black/45 border border-[#113a35] rounded-xl px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-[#d4af37]" />
+          </div>
+        </div>
+        <button onclick="confirmFriendMatch()" class="w-full btn-play-main rounded-2xl py-3.5 font-black text-base text-white">
+          ابدأ المباراة (حسم مبكر من 10) ⚽
+        </button>
+      </div>
+    </section>
+    <!-- QUIZ VIEW (60-SECOND TIMER + PENALTY SHOOTOUT SCOREBOARD) -->
+    <section id="view-quiz" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="quiz-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold border border-[#10b981]/50 bg-[#10b981]/15 text-[#34d399]"></span>
+          <button onclick="exitQuiz()" class="bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">خروج</button>
+        </div>
+
+        <!-- Penalty-Style Scoreboard -->
+        <div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-center">
+          <div id="p1-card" class="p-card rounded-2xl p-2.5 text-center">
+            <div id="p1-label" class="text-xs font-extrabold text-white truncate">شنودة</div>
+            <div id="p1-score-val" class="font-display font-black text-2xl text-[#10b981] my-0.5">0</div>
+            <div id="p1-dots" class="flex items-center justify-center gap-1 mt-1"></div>
+          </div>
+
+          <div class="text-center px-1">
+            <div class="font-display font-black text-xs text-[#f3d36b]">VS</div>
+            <div id="quiz-timer-text" class="font-display font-black text-xs text-[#f3d36b] mt-1">⏱ 60ث</div>
+          </div>
+
+          <div id="p2-card" class="p-card rounded-2xl p-2.5 text-center">
+            <div id="p2-label" class="text-xs font-extrabold text-white truncate">صاحبي</div>
+            <div id="p2-score-val" class="font-display font-black text-2xl text-[#10b981] my-0.5">0</div>
+            <div id="p2-dots" class="flex items-center justify-center gap-1 mt-1"></div>
+          </div>
+        </div>
+
+        <!-- Turn & Game Info Banner -->
+        <div class="bg-black/40 border border-[#113a35] rounded-2xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
+            <span id="match-players-text" class="text-[#f3d36b]"></span>
+            <span id="match-game-text" class="text-slate-200"></span>
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="quiz-progress" class="text-slate-300">السؤال 1 / 10</span>
+            <span id="quiz-score" class="text-[#10b981]">دور: شنودة</span>
+          </div>
+          <div class="w-full h-2 bg-black/60 rounded-full overflow-hidden border border-white/10">
+            <div id="quiz-timer-bar" class="h-full bg-[#10b981] transition-all duration-1000 linear" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <h3 id="quiz-question" class="text-base sm:text-lg font-extrabold text-white text-center leading-relaxed min-h-[76px] flex items-center justify-center px-1"></h3>
+        <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="hidden view-anim">
+      <div class="arena-card rounded-3xl p-6 text-center space-y-4">
+        <div id="res-icon" class="text-5xl">🏆</div>
+        <span id="res-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold border border-[#d4af37]/50 bg-[#d4af37]/15 text-[#f3d36b]"></span>
+        <h2 id="res-title" class="text-2xl font-black text-white">انتهت الجولة!</h2>
+        <p id="res-reason" class="text-xs sm:text-sm font-bold text-[#10b981]"></p>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-black/35 border border-[#113a35] rounded-2xl p-3">
+            <div id="res-p1-name" class="text-[11px] text-slate-400 font-bold truncate">شنودة</div>
+            <div id="res-p1-score" class="font-display font-black text-xl text-[#10b981]">0</div>
+          </div>
+          <div class="bg-black/35 border border-[#113a35] rounded-2xl p-3">
+            <div id="res-p2-name" class="text-[11px] text-slate-400 font-bold truncate">صاحبي</div>
+            <div id="res-p2-score" class="font-display font-black text-xl text-white">0</div>
+          </div>
+          <div class="bg-black/35 border border-[#d4af37]/40 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400 font-bold">الأسئلة</div>
+            <div id="res-played" class="font-display font-black text-xl text-[#f3d36b]">0/10</div>
+          </div>
+        </div>
+        <div class="text-xs font-bold text-[#f3d36b]" id="res-coins-earned">+0 كوينز</div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button onclick="startGameMode(selection.mode)" class="btn-play-main rounded-2xl py-3 font-extrabold text-sm text-white">إعادة المباراة 🔄</button>
+          <button onclick="openView('view-games')" class="arena-card rounded-2xl py-3 font-extrabold text-sm text-slate-200 hover:border-[#10b981]">الألعاب 6 🎮</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD VIEW -->
+    <section id="view-leaderboard" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-xl font-black text-white">🏅 التصنيفات</h2>
+        <div id="leaderboard-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-5 text-center space-y-4">
+        <div class="w-20 h-20 mx-auto rounded-full bg-[#04100f] border-2 border-[#d4af37] flex items-center justify-center text-3xl">⚽</div>
+        <div>
+          <h2 id="profile-name-display" class="text-2xl font-black text-white">شنودة</h2>
+          <div class="font-display text-xs font-bold text-[#10b981]">ID: #29934 • Sheno Arena</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-black/35 border border-[#113a35] rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400">الكوينز</div>
+            <div id="stat-coins" class="font-display font-black text-lg text-[#f3d36b]">190</div>
+          </div>
+          <div class="bg-black/35 border border-[#113a35] rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400">أعلى سكور</div>
+            <div id="stat-highscore" class="font-display font-black text-lg text-[#10b981]">0</div>
+          </div>
+          <div class="bg-black/35 border border-[#113a35] rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400">المباريات</div>
+            <div id="stat-games" class="font-display font-black text-lg text-white">0</div>
+          </div>
+        </div>
+        <div class="text-right space-y-1.5">
+          <label class="text-xs font-bold text-slate-300">تعديل اسم اللاعب:</label>
+          <div class="flex gap-2">
+            <input id="player-name-input" type="text" maxlength="20" class="flex-1 bg-black/40 border border-[#113a35] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#d4af37]" />
+            <button onclick="savePlayerName()" class="coins-pill px-5 py-2.5 rounded-xl font-extrabold text-sm">حفظ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="hidden view-anim space-y-3">
+      <div class="arena-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-white">⚙️ الإعدادات</h2>
+        <div class="flex items-center justify-between bg-black/35 border border-[#113a35] rounded-2xl p-3.5">
+          <div>
+            <div class="font-bold text-sm text-white">المؤثرات الصوتية</div>
+            <div class="text-[11px] text-slate-400">أصوات الإجابات والتنقل</div>
+          </div>
+          <button id="sound-toggle-btn" onclick="toggleSound()" class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#10b981] text-[#04100f]">مفعّل</button>
+        </div>
+        <button onclick="resetState()" class="w-full py-3 rounded-2xl text-xs font-bold border border-red-500/40 text-red-400 hover:bg-red-500/10 transition">
+          إعادة تعيين البيانات
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-[68px]">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-item active flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg leading-none">🏠</span><span>الرئيسية</span>
+      </button>
+      <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg leading-none">🏅</span><span>التصنيفات</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg leading-none">👤</span><span>ملفي</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-item flex flex-col items-center justify-center gap-1 text-[11px] font-bold">
+        <span class="text-lg leading-none">⚙️</span><span>الإعدادات</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3.5" onclick="if(event.target === this) closeModal()">
+    <div class="arena-card rounded-3xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5 relative border border-[#164e48]">
+      <button onclick="closeModal()" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-black/50 border border-white/15 text-slate-300 hover:text-white flex items-center justify-center font-bold">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // 6 Mini-Games
+    const GAMES = [
+      {
+        id: 'time60',
+        name: 'تحدي 60 ثانية',
+        icon: '⏱️',
+        desc: 'أسرع إجابات صحيحة خلال 60 ثانية.',
+        explain: 'في تحدي 60 ثانية، لكل سؤال عدّاد خاص مدته 60 ثانية. المطلوب الإجابة قبل انتهاء وقت السؤال. كل إجابة صحيحة تمنحك +10 نقاط و+10 كوينز.'
+      },
+      {
+        id: 'wheel',
+        name: 'عجلة الحظ',
+        icon: '🎡',
+        desc: 'اختبار سريع بالحظ والمعلومات في البطولة.',
+        explain: 'في عجلة الحظ، يتم اختيار أسئلة عشوائية من داخل البطولة المختارة فقط لتختبر سرعة بديهتك وحظك. أجب بدقة خلال 60 ثانية لكل سؤال لجمع أعلى رصيد من الكوينز.'
+      },
+      {
+        id: 'wheel',
+        name: 'عجلة الحظ',
+        icon: '🎡',
+        desc: 'اختبار سريع بالحظ والمعلومات في البطولة.',
+        explain: 'في عجلة الحظ، يتم اختيار أسئلة عشوائية من داخل البطولة المختارة فقط لتختبر سرعة بديهتك وحظك. أجب بدقة خلال 61 ثانية لجمع أعلى رصيد من الكوينز.'
+      },
+      {
+        id: 'wheel',
+        name: 'عجلة الحظ',
+        icon: '🎡',
+        desc: 'اختبار سريع بالحظ والمعلومات في البطولة.',
+        explain: 'في عجلة الحظ، يتم اختيار أسئلة عشوائية من داخل البطولة المختارة فقط لتختبر سرعة بديهتك وحظك. أجب بدقة خلال 60 ثانية لجمع أعلى رصيد من الكوينز.'
+      },
+      {
+        id: 'xi',
+        name: 'خمن التشكيلة',
+        icon: '📋',
+        desc: 'تحدي معرفة النجوم والتشكيلات التاريخية.',
+        explain: 'في لعبة خمن التشكيلة، اختبر معرفتك بأبرز اللاعبين والتشكيلات في البطولة المختارة وأجب بأسرع وقت قبل نهاية العداد.'
+      },
+      {
+        id: 'emoji',
+        name: 'تخمين الإيموجي',
+        icon: '🎭',
+        desc: 'اكتشف المعلومة واللاعب من خلال التلميحات.',
+        explain: 'في لعبة تخمين الإيموجي، استخدم تركيزك لقراءة التلميحات والألقاب داخل البطولة المختارة واختيار الإجابة الصحيحة.'
+      },
+      {
+        id: 'rank',
+        name: 'رتبهم صح',
+        icon: '📊',
+        desc: 'أسئلة الأرقام القياسية والترتيب التاريخي.',
+        explain: 'في لعبة رتبهم صح، واجه أسئلة البطولات والهدافين والأكثر تتويجاً داخل البطولة المختارة وحاول التفوق على خصمك.'
+      },
+      {
+        id: 'secret',
+        name: 'اللاعب السري',
+        icon: '🕵️',
+        desc: 'مواجهة ذكاء لاكتشاف النجم داخل البطولة.',
+        explain: 'في لعبة اللاعب السري، كل سؤال يقربك أكثر من إثبات خبرتك الكروية واكتشاف الإجابة الصحيحة قبل منافسك.'
+      }
+    ];
+
+    // STRICTLY SEPARATED QUESTION BANKS (ZERO CROSS-CONTAMINATION — 10 questions each)
+    const LEAGUES = {
+      ahly_zamalek: {
+        name: 'الأهلي والزمالك (القمة)',
+        flag: '🔥',
+        desc: 'أسئلة مباريات ولاعبي القمة المصرية فقط.',
+        questions: [
+          { q: 'في أي بطولة أُقيم "نهائي القرن" بين الأهلي والزمالك عام 2020؟', o: ['دوري أبطال أفريقيا', 'السوبر الأفريقي', 'كأس مصر', 'الكونفدرالية'], a: 0 },
+          { q: 'من سجل هدف الفوز الشهير للأهلي في نهائي القرن (القاضية ممكن)؟', o: ['علي معلول', 'محمد مجدي أفشة', 'عمرو السولية', 'حسين الشحات'], a: 1 },
+          { q: 'من سجل هدف الزمالك في نهائي القرن 2020؟', o: ['أحمد سيد زيزو', 'مصطفى محمد', 'شيكابالا', 'أشرف بن شرقي'], a: 2 },
+          { q: 'من هو الهداف التاريخي لمباريات القمة بين الأهلي والزمالك؟', o: ['عبد الكريم صقر', 'محمود الخطيب', 'حسام حسن', 'عبد الحليم علي'], a: 0 },
+          { q: 'كم انتهت نتيجة مباراة نهائي القرن بين الأهلي والزمالك؟', o: ['2-1 للأهلي', '1-0 للأهلي', '2-1 للزمالك', '3-1 للأهلي'], a: 0 },
+          { q: 'أي لاعب سجل 4 أهداف في فوز الأهلي التاريخي 6-1 على الزمالك عام 2002؟', o: ['أبو تريكة', 'خالد بيبو', 'عماد متعب', 'بركات'], a: 1 },
+          { q: 'في أي ستاد أُقيم نهائي القرن بين الأهلي والزمالك عام 2020؟', o: ['ستاد برج العرب', 'ستاد القاهرة الدولي', 'ستاد السلام', 'ستاد الإسكندرية'], a: 1 },
+          { q: 'من كان مدرب الأهلي في مباراة نهائي القرن 2020؟', o: ['مارسيل كولر', 'بيتسو موسيماني', 'رينيه فايلر', 'مانويل جوزيه'], a: 1 },
+          { q: 'أي نجم في الزمالك يُلقب بـ "الفهد الأسمر"؟', o: ['شيكابالا', 'حازم إمام', 'طارق حامد', 'عبد الله السعيد'], a: 0 },
+          { q: 'أي لاعب في الأهلي يُلقب بـ "الماجيكو"؟', o: ['محمد أبو تريكة', 'محمد بركات', 'وائل جمعة', 'عمرو السولية'], a: 0 }
+        ]
+      },
+      clasico: {
+        name: 'الكلاسيكو (ريال مدريد × برشلونة)',
+        flag: '⚔️',
+        desc: 'أسئلة مباريات ولاعبي الكلاسيكو الإسباني فقط.',
+        questions: [
+          { q: 'من هو الهداف التاريخي لمباريات الكلاسيكو؟', o: ['كريستيانو رونالدو', 'ليونيل ميسي', 'كريم بنزيما', 'راؤول غونزاليس'], a: 1 },
+          { q: 'ما هو اسم ملعب نادي ريال مدريد؟', o: ['كامب نو', 'سانتياغو برنابيو', 'ميستايا', 'واندا ميتروبوليتانو'], a: 1 },
+          { q: 'من هو أكثر لاعب تسجيلاً للأهداف مع ريال مدريد في الكلاسيكو؟', o: ['كريستيانو رونالدو ودي ستيفانو', 'لوكا مودريتش', 'توني كروس', 'جاريث بيل'], a: 0 },
+          { q: 'أي لاعب انتقل مباشرة من برشلونة إلى ريال مدريد عام 2000 في صفقة مثيرة للجدل؟', o: ['رونالدو نازاريو', 'لويس فيغو', 'صامويل إيتو', 'تشافي'], a: 1 },
+          { q: 'ما هي أكبر نتيجة فوز لريال مدريد على برشلونة في الكلاسيكو رسمياً؟', o: ['5-0', '8-2', '11-1', '6-2'], a: 2 },
+          { q: 'ما هو اللون الأساسي لقميص نادي برشلونة؟', o: ['الأبيض الكامل', 'الأزرق والأحمر (البلوجرانا)', 'الأصفر', 'الأخضر'], a: 1 },
+          { q: 'من هو مدرب برشلونة في الفوز الشهير 5-0 على ريال مدريد عام 2010؟', o: ['لويس إنريكي', 'بيب غوارديولا', 'فرانك ريكارد', 'تشافي'], a: 1 },
+          { q: 'من سجل هاتريك شهير مع برشلونة في تعادل 3-3 بالكلاسيكو وهو بعمر 19 عاماً؟', o: ['ليونيل ميسي', 'نيمار', 'لويس سواريز', 'إنييستا'], a: 0 },
+          { q: 'من هو اللاعب الملقب بـ "الرسام" في خط وسط برشلونة؟', o: ['تشافي', 'أندريس إنييستا', 'بوسكيتس', 'بيدري'], a: 1 },
+          { q: 'من هو قائد ريال مدريد الذي سجل هدفاً برأسه في الكلاسيكو بالدقيقة 90 في كامب نو 2016؟', o: ['بيبي', 'سيرخيو راموس', 'فاران', 'كارفاخال'], a: 1 }
+        ]
+      },
+      ucl: {
+        name: 'دوري أبطال أوروبا',
+        flag: '⭐',
+        desc: 'أرقام قياسية، نهائيات، وملاعب دوري أبطال أوروبا فقط.',
+        questions: [
+          { q: 'ما هو النادي الأكثر تتويجاً بلقب دوري أبطال أوروبا؟', o: ['ميلان', 'بايرن ميونخ', 'ريال مدريد', 'ليفربول'], a: 2 },
+          { q: 'من هو الهداف التاريخي لبطولة دوري أبطال أوروبا؟', o: ['ليونيل ميسي', 'كريستيانو رونالدو', 'روبرت ليفاندوفسكي', 'كريم بنزيما'], a: 1 },
+          { q: 'أي نادٍ حقق لقب دوري أبطال أوروبا عام 2023 لأول مرة في تاريخه؟', o: ['باريس سان جيرمان', 'إنتر ميلان', 'مانشستر سيتي', 'أرسنال'], a: 2 },
+          { q: 'كم مرة فاز نادي إي سي ميلان الإيطالي بلقب دوري أبطال أوروبا؟', o: ['5 مرات', '6 مرات', '7 مرات', '8 مرات'], a: 2 },
+          { q: 'في أي مدينة أُقيم نهائي 2005 الشهير (معجزة إسطنبول)؟', o: ['لندن', 'إسطنبول', 'مدريد', 'روما'], a: 1 },
+          { q: 'ما هو النادي الوحيد الذي حقق لقب دوري أبطال أوروبا 3 مرات متتالية بنظامها الحديث؟', o: ['برشلونة', 'بايرن ميونخ', 'ريال مدريد', 'مانشستر يونايتد'], a: 2 },
+          { q: 'من هو أول لاعب يسجل 5 أهداف في مباراة واحدة بالأدوار الإقصائية لدوري الأبطال؟', o: ['ليونيل ميسي', 'كريستيانو رونالدو', 'مبابي', 'هالاند'], a: 0 },
+          { q: 'من سجل هدف فوز مانشستر سيتي في نهائي دوري أبطال أوروبا 2023؟', o: ['كيفن دي بروين', 'رودري', 'هالاند', 'برناردو سيلفا'], a: 1 },
+          { q: 'ما هو اللقب الشهير لكأس دوري أبطال أوروبا؟', o: ['ذات الأذنين', 'الكأس الذهبية', 'الدرع الفضي', 'التاج'], a: 0 },
+          { q: 'من سجل هدف فوز ريال مدريد بنهائي 2002 بطائرة رائعة؟', o: ['راؤول', 'زين الدين زيدان', 'روبرتو كارلوس', 'فيغو'], a: 1 }
+        ]
+      },
+      egypt: {
+        name: 'الدوري المصري',
+        flag: '🇪🇬',
+        desc: 'أندية، هدافو، وملاعب الدوري المصري الممتاز فقط.',
+        questions: [
+          { q: 'ما هو النادي الأكثر تتويجاً بلقب الدوري المصري الممتاز؟', o: ['الأهلي', 'الزمالك', 'الإسماعيلي', 'المصري'], a: 0 },
+          { q: 'من هو الهداف التاريخي للدوري المصري الممتاز؟', o: ['حسام حسن', 'حسن الشاذلي', 'محمود الخطيب', 'عبد الحليم علي'], a: 1 },
+          { q: 'أي نادٍ مصري يُلقب بـ "الدراويش"؟', o: ['الاتحاد السكندري', 'الإسماعيلي', 'غزل المحلة', 'بيراميدز'], a: 1 },
+          { q: 'ما هو لقب نادي الاتحاد السكندري؟', o: ['زعيم الثغر', 'ذئاب الجبل', 'النسور الخضر', 'الموج الأزرق'], a: 0 },
+          { q: 'أي نادٍ مصري يُلقب بـ "ذئاب الجبل"؟', o: ['إنبي', 'المقاولون العرب', 'طلائع الجيش', 'سموحة'], a: 1 },
+          { q: 'ما هو الاسم السابق لنادي بيراميدز؟', o: ['مصر المقاصة', 'وادي دجلة', 'الأسيوطي سبورت', 'بتروجيت'], a: 2 },
+          { q: 'في أي محافظة يقع نادي المصري البورسعيدي؟', o: ['الإسماعيلية', 'السويس', 'بورسعيد', 'الإسكندرية'], a: 2 },
+          { q: 'أي نادٍ من الأقاليم حقق لقب الدوري المصري عام 1973؟', o: ['غزل المحلة', 'الترسانة', 'الأوليمبي', 'طنطا'], a: 0 },
+          { q: 'ما هو ملعب نادي الزمالك التاريخي بميت عقبة؟', o: ['حلمي زامورا', 'مختار التتش', 'المكس', 'بتروسبورت'], a: 0 },
+          { q: 'ما هو اسم ملعب تدريبات النادي الأهلي بالجزيرة؟', o: ['ستاد السلام', 'مختار التتش', 'برج العرب', 'ستاد القاهرة'], a: 1 }
+        ]
+      },
+      epl: {
+        name: 'الدوري الإنجليزي',
+        flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+        desc: 'أندية، ملاعب، ونجوم البريميرليغ الإنجليزي فقط.',
+        questions: [
+          { q: 'أي نادٍ حقق الدوري الإنجليزي الممتاز دون أي هزيمة؟', o: ['ليفربول', 'مانشستر يونايتد', 'أرسنال', 'تشيلسي'], a: 2 },
+          { q: 'ما هو اسم ملعب نادي ليفربول؟', o: ['أنفيلد', 'أولد ترافورد', 'ستامفورد بريدج', 'الاتحاد'], a: 0 },
+          { q: 'من هو الهداف التاريخي للدوري الإنجليزي الممتاز (البريميرليغ)؟', o: ['واين روني', 'آلان شيرر', 'هاري كين', 'محمد صلاح'], a: 1 },
+          { q: 'كم مرة فاز محمد صلاح بجائزة الحذاء الذهبي في البريميرليغ؟', o: ['مرتان', '3 مرات', '4 مرات', 'مرة واحدة'], a: 1 },
+          { q: 'أي نادٍ حقق معجزة الفوز بالبريميرليغ موسم 2015-2016؟', o: ['توتنهام', 'ليستر سيتي', 'إيفرتون', 'وست هام'], a: 1 },
+          { q: 'ما هو لقب نادي مانشستر يونايتد؟', o: ['الشياطين الحمر', 'المدفعجية', 'البلوز', 'الذئاب'], a: 0 },
+          { q: 'ما هو اسم ملعب نادي أرسنال الحالي؟', o: ['هايبري', 'الإمارات', 'وايت هارت لين', 'فيلا بارك'], a: 1 },
+          { q: 'أي نادٍ إنجليزي يُلقب بـ "البلوز"؟', o: ['مانشستر سيتي', 'تشيلسي', 'ليفربول', 'نيوكاسل'], a: 1 },
+          { q: 'ما هو اسم ملعب نادي مانشستر يونايتد؟', o: ['أولد ترافورد', 'الاتحاد', 'جوديسون بارك', 'أنفيلد'], a: 0 },
+          { q: 'ما هو لقب نادي أرسنال الإنجليزي؟', o: ['المدفعجية', 'الذئاب', 'النسور', 'الشياطين'], a: 0 }
+        ]
+      },
+      laliga: {
+        name: 'الدوري الإسباني',
+        flag: '🇪🇸',
+        desc: 'أندية وتاريخ الليغا الإسبانية فقط.',
+        questions: [
+          { q: 'من هو الهداف التاريخي للدوري الإسباني (لا ليجا)؟', o: ['كريستيانو رونالدو', 'ليونيل ميسي', 'تيلمو زارا', 'كريم بنزيما'], a: 1 },
+          { q: 'ما هو النادي الأكثر تتويجاً بلقب الدوري الإسباني؟', o: ['برشلونة', 'ريال مدريد', 'أتلتيكو مدريد', 'إشبيلية'], a: 1 },
+          { q: 'أي نادٍ إسباني يُلقب بـ "الروخيبلانكوس"؟', o: ['فالنسيا', 'أتلتيكو مدريد', 'ريال بيتيس', 'فياريال'], a: 1 },
+          { q: 'أي نادٍ إسباني يُلقب بـ "الغواصات الصفراء"؟', o: ['فياريال', 'قادش', 'إشبيلية', 'خيتافي'], a: 0 },
+          { q: 'ما اسم ملعب نادي برشلونة الشهير؟', o: ['سانتياغو برنابيو', 'كامب نو', 'ميستايا', 'سان ماميس'], a: 1 },
+          { q: 'ما هو لقب نادي ريال مدريد؟', o: ['الميرينجي (الملكي)', 'البلوجرانا', 'اللوس تشي', 'الخفافيش'], a: 0 },
+          { q: 'أي نادٍ إسباني يُلقب بـ "الخفافيش"؟', o: ['فالنسيا', 'أتلتيك بيلباو', 'سيلتا فيغو', 'ريال سوسيداد'], a: 0 },
+          { q: 'في أي إقليم يقع نادي أتلتيك بيلباو؟', o: ['كتالونيا', 'الأندلس', 'إقليم الباسك', 'مدريد'], a: 2 },
+          { q: 'ما هو النادي الإسباني الأكثر تتويجاً بالدوري الأوروبي؟', o: ['إشبيلية', 'خيتافي', 'أوساسونا', 'قادش'], a: 0 },
+          { q: 'ما اسم ملعب نادي فالنسيا الشهير؟', o: ['ميستايا', 'كامب نو', 'لا سيراميكا', 'أنويتا'], a: 0 }
+        ]
+      },
+      ligue1: {
+        name: 'الدوري الفرنسي',
+        flag: '🇫🇷',
+        desc: 'أندية، ملاعب، ونجوم الدوري الفرنسي فقط.',
+        questions: [
+          { q: 'ما هو النادي الأكثر تتويجاً بلقب الدوري الفرنسي؟', o: ['مارسيليا', 'باريس سان جيرمان', 'ليون', 'موناكو'], a: 1 },
+          { q: 'ما هو اسم ملعب باريس سان جيرمان؟', o: ['حديقة الأمراء', 'فيلودروم', 'لويس الثاني', 'ليون بارك'], a: 0 },
+          { q: 'أي نادٍ فرنسي يُلقب بـ "القديسين"؟', o: ['موناكو', 'سانت إيتيان', 'ليل', 'نيس'], a: 1 },
+          { q: 'ما هو اسم ملعب نادي أولمبيك مارسيليا؟', o: ['حديقة الأمراء', 'ستاد فيلودروم', 'بيير موروا', 'لويس الثاني'], a: 1 },
+          { q: 'أي نادٍ فرنسي حقق الدوري 7 مرات متتالية في بداية الألفية؟', o: ['ليون', 'بوردو', 'باريس سان جيرمان', 'نانت'], a: 0 },
+          { q: 'ما هو اسم ملعب نادي موناكو؟', o: ['ستاد لويس الثاني', 'فيلودروم', 'بارك أولمبيك', 'دي لا بوجوار'], a: 0 },
+          { q: 'أي نادٍ فرنسي يُلقب بـ "الكلاب" أو "LES DOGUES"؟', o: ['رين', 'ليل', 'لانس', 'تولوز'], a: 1 },
+          { q: 'من هو اللاعب الفرنسي الذي فاز بالحذاء الذهبي للدوري الفرنسي 6 مواسم متتالية مع باريس؟', o: ['كيليان مبابي', 'أوليفييه جيرو', 'عثمان ديمبيلي', 'بنزيما'], a: 0 },
+          { q: 'أي نادٍ فرنسي حقق لقب دوري أبطال أوروبا عام 1993؟', o: ['مارسيليا', 'باريس سان جيرمان', 'ليون', 'موناكو'], a: 0 },
+          { q: 'في أي مدينة يقع ملعب "حديقة الأمراء"؟', o: ['مارسيليا', 'باريس', 'ليون', 'نيس'], a: 1 }
+        ]
+      }
+    };
+
+    const MAX_PER_PLAYER = 5; // 10 questions total (penalty shootout format)
+    let selection = { game: GAMES[0], leagueKey: 'ahly_zamalek', mode: 'لعب مع صاحبك' };
+    let quiz = {
+      list: [],
+      idx: 0,
+      turn: 1,
+      p1Score: 0,
+      p2Score: 0,
+      p1Res: [],
+      p2Res: [],
+      time: 61,
+      timer: null,
+      locked: false
+    };
+
+    const STORAGE_KEY = 'sheno_arena_v5_state';
+    const defaultState = {
+      playerName: 'شنودة',
+      friendName: '',
+      coins: 190,
+      highScore: 0,
+      gamesPlayed: 0,
+      soundEnabled: true,
+      lastDaily: ''
+    };
+    let state = { ...defaultState };
+
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {}
+      renderState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderState();
+    }
+
+    function resetState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = { ...defaultState };
+      saveState();
+      showToast('تمت إعادة التعيين');
+    }
+
+    function renderState() {
+      document.getElementById('coins-display').textContent = state.coins;
+      document.getElementById('header-player-name').textContent = state.playerName;
+      document.getElementById('profile-name-display').textContent = state.playerName;
+      document.getElementById('stat-coins').textContent = state.coins;
+      document.getElementById('stat-highscore').textContent = state.highScore;
+      document.getElementById('stat-games').textContent = state.gamesPlayed;
+      document.getElementById('player-name-input').value = state.playerName;
+
+      const claimed = state.lastDaily === todayKey();
+      document.getElementById('daily-dot').classList.toggle('hidden', claimed);
+      document.getElementById('daily-label').textContent = claimed ? 'تم الاستلام' : 'هدية اليوم';
+      document.getElementById('daily-btn').style.opacity = claimed ? '0.68' : '1';
+
+      const sBtn = document.getElementById('sound-toggle-btn');
+      sBtn.textContent = state.soundEnabled ? 'مفعّل' : 'مكتوم';
+      sBtn.className = state.soundEnabled
+        ? 'px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#10b981] text-[#04100f]'
+        : 'px-4 py-1.5 rounded-full text-xs font-extrabold bg-slate-600 text-white';
+
+      const board = [
+        { name: 'كابتن عمر', score: 80, badge: '🥇' },
+        { name: 'يوسف', score: 60, badge: '🥈' },
+        { name: 'ميدو', score: 50, badge: '🥉' },
+        { name: `${state.playerName} (أنت)`, score: state.highScore, badge: '⭐', me: true }
+      ].sort((a, b) => b.score - a.score);
+
+      document.getElementById('leaderboard-list').innerHTML = board.map((p, i) => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl ${p.me ? 'btn-sub-gold' : 'bg-black/35 border border-[#113a35]'}">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">${p.badge}</span>
+            <span class="font-extrabold text-sm text-white">${p.name}</span>
+          </div>
+          <span class="font-display font-black text-sm text-[#10b981]">${p.score}</span>
+        </div>
+      `).join('');
+    }
+
+    function openFriendSetup(mode) {
+      tone(540, 0.05);
+      selection.mode = mode;
+      document.getElementById('setup-heading').textContent = mode === 'لعب على الكمبيوتر'
+        ? '💻 لعب على الكمبيوتر'
+        : mode === 'لعب أونلاين'
+          ? '🌐 لعب أونلاين'
+          : '👥 لعب مع صاحبك';
+      document.getElementById('p1-name-input').value = state.playerName;
+      document.getElementById('p2-name-input').value = state.friendName || (mode === 'لعب على الكمبيوتر' ? 'الكمبيوتر' : mode === 'لعب أونلاين' ? 'منافس أونلاين' : 'صاحبي');
+      openView('view-friend');
+    }
+
+    function confirmFriendMatch() {
+      const p1 = document.getElementById('p1-name-input').value.trim() || 'شنودة';
+      const p2 = document.getElementById('p2-name-input').value.trim() || (selection.mode === 'لعب على الكمبيوتر' ? 'الكمبيوتر' : 'صاحبي');
+      state.playerName = p1;
+      state.friendName = p2;
+      saveState();
+      startGameMode(selection.mode);
+    }
+
+    function openExplainView() {
+      tone(580, 0.05);
+      const lg = LEAGUES[selection.leagueKey];
+      document.getElementById('explain-heading').textContent = `📖 فهم: ${selection.game.name}`;
+      document.getElementById('explain-content').innerHTML = `
+        <div><strong class="text-[#f3d36b]">اللعبة:</strong> ${selection.game.icon} ${selection.game.name}</div>
+        <div>${selection.game.explain}</div>
+        <div class="pt-2 border-t border-white/10"><strong class="text-[#10b981]">نظام الحسم المبكر (ضربات الجزاء من 10):</strong> كل لاعب له 5 أسئلة بالتبادل مع عدّاد 60 ثانية لكل سؤال. أول ما يصبح الفارق أكبر من الأسئلة المتبقية للطرف الآخر، تنتهي المباراة فوراً ويُعلن الفائز دون إكمال الـ 10 أسئلة.</div>
+        <div class="pt-2 border-t border-white/10"><strong class="text-[#f3d36b]">البطولة:</strong> ${lg.flag} ${lg.name} — جميع الأسئلة (${lg.questions.length}) مخصصة لهذه البطولة فقط.</div>
+      `;
+      openView('view-explain');
+    }
+
+    // Quiz Engine (60 seconds PER QUESTION + Penalty Shootout Early Clinch)
+    function clearTimer() {
+      if (quiz.timer) { clearInterval(quiz.timer); quiz.timer = null; }
+    }
+    function startQuestionTimer() {
+      clearTimer();
+      quiz.time = 60;
+      updateTimerUI();
+      quiz.timer = setInterval(() => {
+        quiz.time--;
+        updateTimerUI();
+        if (quiz.time <= 0) {
+          clearTimer();
+          if (!quiz.locked) {
+            answerQuestion(-1, null);
+          }
+        }
+      }, 1000);
+    }
+    function exitQuiz() {
+      clearTimer();
+      openView('view-modes');
+    }
+
+    function startGameMode(mode) {
+      tone(620, 0.06);
+      selection.mode = mode;
+      const bank = LEAGUES[selection.leagueKey].questions;
+      const shuffled = [...bank].sort(() => Math.random() - 0.5).slice(0, 10);
+      quiz = {
+        list: shuffled,
+        idx: 0,
+        turn: 1,
+        p1Score: 0,
+        p2Score: 0,
+        p1Res: [],
+        p2Res: [],
+        time: 60,
+        timer: null,
+        locked: false
+      };
+
+      const lg = LEAGUES[selection.leagueKey];
+      document.getElementById('quiz-badge').textContent = `${lg.name} • ${mode}`;
+      document.getElementById('p1-label').textContent = state.playerName;
+      document.getElementById('p2-label').textContent = state.friendName || 'صاحبي';
+      document.getElementById('match-players-text').textContent = `${state.playerName} × ${state.friendName || 'صاحبي'}`;
+      document.getElementById('match-game-text').textContent = `اللعبة: ${selection.game.name}`;
+
+      openView('view-quiz');
+      updateScoreboardUI();
+      renderQuestion();
+    }
+
+    // Quiz Engine (61 seconds total + Penalty Shootout Early Clinch)
+    function clearTimer() {
+      if (quiz.timer) { clearInterval(quiz.timer); quiz.timer = null; }
+    }
+    function exitQuiz() {
+      clearTimer();
+      openView('view-modes');
+    }
+
+    function startGameMode(mode) {
+      tone(620, 0.06);
+      selection.mode = mode;
+      const bank = LEAGUES[selection.leagueKey].questions;
+      const shuffled = [...bank].sort(() => Math.random() - 0.5).slice(0, 10);
+      quiz = {
+        list: shuffled,
+        idx: 0,
+        turn: 1,
+        p1Score: 0,
+        p2Score: 0,
+        p1Res: [],
+        p2Res: [],
+        time: 61,
+        timer: null,
+        locked: false
+      };
+
+      const lg = LEAGUES[selection.leagueKey];
+      document.getElementById('quiz-badge').textContent = `${lg.name} • ${mode}`;
+      document.getElementById('p1-label').textContent = state.playerName;
+      document.getElementById('p2-label').textContent = state.friendName || 'صاحبي';
+      document.getElementById('match-players-text').textContent = `${state.playerName} × ${state.friendName || 'صاحبي'}`;
+      document.getElementById('match-game-text').textContent = `اللعبة: ${selection.game.name}`;
+
+      openView('view-quiz');
+      updateScoreboardUI();
+      updateTimerUI();
+      renderQuestion();
+
+      quiz.timer = setInterval(() => {
+        quiz.time--;
+        updateTimerUI();
+        if (quiz.time <= 0) {
+          clearTimer();
+          finishQuiz('انتهى الوقت (61 ثانية)!');
+        }
+      }, 1000);
+    }
+
+    function updateScoreboardUI() {
+      const p1Name = state.playerName;
+      const p2Name = state.friendName || 'صاحبي';
+      document.getElementById('p1-score-val').textContent = quiz.p1Score;
+      document.getElementById('p2-score-val').textContent = quiz.p2Score;
+      document.getElementById('p1-card').classList.toggle('active-turn', quiz.turn === 1);
+      document.getElementById('p2-card').classList.toggle('active-turn', quiz.turn === 2);
+      document.getElementById('quiz-score').textContent = `دور: ${quiz.turn === 1 ? p1Name : p2Name}`;
+
+      const d1 = document.getElementById('p1-dots');
+      const d2 = document.getElementById('p2-dots');
+      d1.innerHTML = '';
+      d2.innerHTML = '';
+      for (let i = 0; i < MAX_PER_PLAYER; i++) {
+        d1.innerHTML += `<span class="p-dot ${quiz.p1Res[i] === true ? 'ok' : quiz.p1Res[i] === false ? 'no' : ''}"></span>`;
+        d2.innerHTML += `<span class="p-dot ${quiz.p2Res[i] === true ? 'ok' : quiz.p2Res[i] === false ? 'no' : ''}"></span>`;
+      }
+    }
+
+    function updateTimerUI() {
+      const tText = document.getElementById('quiz-timer-text');
+      const tBar = document.getElementById('quiz-timer-bar');
+      tText.textContent = `⏱ ${quiz.time}ث`;
+      tBar.style.width = `${Math.max(0, (quiz.time / 60) * 100)}%`;
+      if (quiz.time <= 10) {
+        tText.style.color = '#ef4444';
+        tBar.style.backgroundColor = '#ef4444';
+      } else {
+        tText.style.color = '#f3d36b';
+        tBar.style.backgroundColor = '#10b981';
+      }
+    }
+
+    function renderQuestion() {
+      quiz.locked = false;
+      const qObj = quiz.list[quiz.idx];
+      document.getElementById('quiz-progress').textContent = `السؤال ${quiz.idx + 1} / ${quiz.list.length}`;
+      document.getElementById('quiz-question').textContent = qObj.q;
+
+      const opts = document.getElementById('quiz-options');
+      opts.innerHTML = '';
+      qObj.o.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.className = 'w-full arena-card rounded-2xl p-3.5 text-right text-sm sm:text-base font-bold text-white hover:border-[#d4af37] transition active:scale-[0.98]';
+        b.textContent = `${i + 1}. ${txt}`;
+        b.onclick = () => answerQuestion(i, b);
+        opts.appendChild(b);
+      });
+      startQuestionTimer();
+    }
+
+    function answerQuestion(chosen, btn) {
+      if (quiz.locked) return;
+      quiz.locked = true;
+      clearTimer();
+      const qObj = quiz.list[quiz.idx];
+      document.getElementById('quiz-progress').textContent = `السؤال ${quiz.idx + 1} / ${quiz.list.length}`;
+      document.getElementById('quiz-question').textContent = qObj.q;
+
+      const opts = document.getElementById('quiz-options');
+      opts.innerHTML = '';
+      qObj.o.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.className = 'w-full arena-card rounded-2xl p-3.5 text-right text-sm sm:text-base font-bold text-white hover:border-[#d4af37] transition active:scale-[0.98]';
+        b.textContent = `${i + 1}. ${txt}`;
+        b.onclick = () => answerQuestion(i, b);
+        opts.appendChild(b);
+      });
+    }
+
+    function answerQuestion(chosen, btn) {
+      if (quiz.locked) return;
+      quiz.locked = true;
+      const qObj = quiz.list[quiz.idx];
+      const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+      const isRight = chosen === qObj.a;
+
+      if (isRight) {
+        if (quiz.turn === 1) {
+          quiz.p1Score++;
+          quiz.p1Res.push(true);
+          state.coins += 10;
+        } else {
+          quiz.p2Score++;
+          quiz.p2Res.push(true);
+        }
+        if (btn) { btn.style.background = '#065f46'; btn.style.borderColor = '#10b981'; }
+        tone(659, 0.12, 'triangle', 0.08);
+      } else {
+        if (quiz.turn === 1) quiz.p1Res.push(false);
+        else quiz.p2Res.push(false);
+        if (btn) { btn.style.background = '#7f1d1d'; btn.style.borderColor = '#ef4444'; }
+        if (buttons[qObj.a]) { buttons[qObj.a].style.background = '#065f46'; buttons[qObj.a].style.borderColor = '#10b981'; }
+        tone(200, 0.16, 'sawtooth', 0.06);
+      }
+
+      document.getElementById('coins-display').textContent = state.coins;
+      updateScoreboardUI();
+
+      // Early clinch check (penalty shootout math)
+      const p1Left = MAX_PER_PLAYER - quiz.p1Res.length;
+      const p2Left = MAX_PER_PLAYER - quiz.p2Res.length;
+      let clinchReason = '';
+      const p1Name = state.playerName;
+      const p2Name = state.friendName || 'صاحبي';
+
+      if (quiz.p1Score > quiz.p2Score + p2Left) {
+        clinchReason = `حسم مبكر! ${p2Name} لم يعد يستطيع اللحاق بك 🔥`;
+      } else if (quiz.p2Score > quiz.p1Score + p1Left) {
+        clinchReason = `حسم مبكر! ${p1Name} لم يعد يستطيع اللحاق بـ ${p2Name} 🔥`;
+      }
+
+      setTimeout(() => {
+        if (clinchReason) {
+          finishQuiz(clinchReason);
+          return;
+        }
+        quiz.idx++;
+        if (quiz.idx < quiz.list.length && (p1Left > 0 || p2Left > 0) && quiz.time > 0) {
+          quiz.turn = quiz.turn === 1 ? 2 : 1;
+          updateScoreboardUI();
+          renderQuestion();
+        } else {
+          finishQuiz('انتهت الـ 10 أسئلة بالكامل!');
+        }
+      }, 850);
+    }
+
+    function finishQuiz(reason) {
+      clearTimer();
+      state.gamesPlayed++;
+      const totalPts = quiz.p1Score * 10;
+      if (totalPts > state.highScore) state.highScore = totalPts;
+      saveState();
+
+      const p1Name = state.playerName;
+      const p2Name = state.friendName || 'صاحبي';
+      const iconEl = document.getElementById('res-icon');
+      const titleEl = document.getElementById('res-title');
+
+      if (quiz.p1Score > quiz.p2Score) {
+        iconEl.textContent = '🏆';
+        titleEl.textContent = `مبروك! ${p1Name} كسب!`;
+      } else if (quiz.p2Score > quiz.p1Score) {
+        iconEl.textContent = '🥇';
+        titleEl.textContent = `${p2Name} كسب الجولة!`;
+      } else {
+        iconEl.textContent = '🤝';
+        titleEl.textContent = 'تعادل! جولة قوية';
+      }
+
+      document.getElementById('res-badge').textContent = `${LEAGUES[selection.leagueKey].name} • ${selection.mode}`;
+      document.getElementById('res-reason').textContent = reason;
+      document.getElementById('res-p1-name').textContent = p1Name;
+      document.getElementById('res-p1-score').textContent = quiz.p1Score;
+      document.getElementById('res-p2-name').textContent = p2Name;
+      document.getElementById('res-p2-score').textContent = quiz.p2Score;
+      document.getElementById('res-played').textContent = `${quiz.p1Res.length + quiz.p2Res.length}/10`;
+      document.getElementById('res-coins-earned').textContent = `+${quiz.p1Score * 10} كوينز مكتسبة`;
+      openView('view-results');
+    }
+
+    // Keyboard shortcuts 1-4 for PC Mode
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-quiz').classList.contains('hidden')) return;
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx !== -1) {
+        const btns = document.getElementById('quiz-options').querySelectorAll('button');
+        if (btns[idx]) btns[idx].click();
+      }
+    });
+
+    // Daily Reward (strictly ONCE per calendar day)
+    function claimDailyBonus() {
+      if (state.lastDaily === todayKey()) {
+        showToast('أخذت هدية اليوم بالفعل، ارجع بكرة!');
+        return;
+      }
+      state.lastDaily = todayKey();
+      state.coins += 30;
+      saveState();
+      tone(620, 0.14, 'triangle', 0.09);
+      showToast('+30 🪙 هدية اليوم (مرة واحدة يومياً)');
+    }
+
+    // Helpers & Modals
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function savePlayerName() {
+      const v = document.getElementById('player-name-input').value.trim();
+      if (!v) return showToast('اكتب اسماً صحيحاً');
+      state.playerName = v;
+      saveState();
+      showToast('تم حفظ الاسم');
+    }
+    function toggleSound() { state.soundEnabled = !state.soundEnabled; saveState(); }
+
+    function openShopModal() {
+      openModal(`<div class="space-y-3"><h3 class="text-xl font-black text-white">🛍️ المتجر</h3><div class="bg-black/35 border border-[#113a35] rounded-2xl p-3.5 flex items-center justify-between"><div><div class="font-bold text-sm text-white">مكافأة سريعة</div><div class="text-xs text-slate-400">قريباً حزم جديدة</div></div><span class="text-xs text-[#f3d36b] font-bold">قريباً</span></div></div>`);
+    }
+    function openClubModal() {
+      openModal(`<div class="text-center space-y-2 py-2"><div class="text-4xl">🛡️</div><h3 class="text-lg font-black text-white">نادي Sheno FC</h3><p class="text-xs text-slate-300">القائد: ${state.playerName} (ID: #29934)</p></div>`);
+    }
+    function openMissionsModal() {
+      openModal(`<div class="space-y-2"><h3 class="text-lg font-black text-white">📋 المهام</h3><div class="bg-black/35 border border-[#113a35] rounded-2xl p-3 flex justify-between text-sm"><span>العب مباراة</span><span class="text-[#f3d36b] font-bold">${state.gamesPlayed >= 1 ? 'مكتملة ✅' : '0/1'}</span></div></div>`);
+    }
+    function openNotificationsModal() {
+      openModal(`<div class="space-y-2"><h3 class="text-lg font-black text-white">🔔 إشعارات</h3><p class="text-xs text-slate-300">تم فصل الأسئلة بدقة لكل بطولة مع 10 أسئلة مخصصة لكل مسابقة ووقت 60 ثانية لكل سؤال.</p></div>`);
+    }
+    function openWhatsNewModal() {
+      openModal(`<div class="space-y-2"><h3 class="text-lg font-black text-[#f3d36b]">✨ إيه الجديد؟</h3><p class="text-xs text-slate-200 leading-relaxed">أنيميشن الكشافين والكورة، 6 ألعاب، 7 بطولات بأسئلة منفصلة تماماً بدون خلط، زر فهم اللعبة أسفل أوضاع اللعب، وعدّاد 60 ثانية كامل لكل سؤال.</p></div>`);
+    }
+    function openWhatsNewModal() {
+      openModal(`<div class="space-y-2"><h3 class="text-lg font-black text-[#f3d36b]">✨ إيه الجديد؟</h3><p class="text-xs text-slate-200 leading-relaxed">أنيميشن الكشافين والكورة، 6 ألعاب، 7 بطولات بأسئلة منفصلة تماماً بدون خلط، زر فهم اللعبة أسفل أوضاع اللعب، وعدّاد 61 ثانية كامل.</p></div>`);
+    }
+    function openWhatsNewModal() {
+      openModal(`<div class="space-y-2"><h3 class="text-lg font-black text-[#f3d36b]">✨ إيه الجديد؟</h3><p class="text-xs text-slate-200 leading-relaxed">أنيميشن الكشافين والكورة، 6 ألعاب، 7 بطولات بأسئلة منفصلة تماماً بدون خلط، زر فهم اللعبة أسفل أوضاع اللعب، وعدّاد 60 ثانية كامل.</p></div>`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      buildMenus();
+      loadState();
+      setTimeout(() => {
+        document.getElementById('intro-screen').classList.add('hide');
+      }, 2200);
+    });
+
+    // Sound helper using Web Audio API
+    function tone(freq = 520, duration = 0.08, type = 'sine', vol = 0.05) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // View & Tab Navigation Helpers
+    function openView(viewId) {
+      document.querySelectorAll('main, section[id^="view-"]').forEach(el => {
+        el.classList.add('hidden');
+      });
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      tone(480, 0.04);
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + tab);
+      if (navBtn) navBtn.classList.add('active');
+      openView('view-' + tab);
+    }
+
+    // Build Games & Leagues Menus
+    function buildMenus() {
+      const gamesGrid = document.getElementById('games-grid');
+      if (gamesGrid) {
+        gamesGrid.innerHTML = GAMES.map(g => `
+          <button onclick="selectGame('${g.id}')" class="arena-card rounded-2xl p-4 text-right hover:border-[#10b981] transition active:scale-[0.98]">
+            <div class="text-2xl mb-1.5">${g.icon}</div>
+            <div class="font-extrabold text-sm text-white">${g.name}</div>
+            <div class="text-[11px] text-slate-400 mt-1">${g.desc}</div>
+          </button>
+        `).join('');
+      }
+
+      const leaguesGrid = document.getElementById('leagues-grid');
+      if (leaguesGrid) {
+        leaguesGrid.innerHTML = Object.entries(LEAGUES).map(([key, lg]) => `
+          <button onclick="selectLeague('${key}')" class="w-full arena-card rounded-2xl p-3.5 text-right flex items-center justify-between hover:border-[#d4af37] transition active:scale-[0.98]">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${lg.flag}</span>
+              <div>
+                <div class="font-extrabold text-sm text-white">${lg.name}</div>
+                <div class="text-[11px] text-slate-400">${lg.desc}</div>
+              </div>
+            </div>
+            <span class="text-[#10b981] text-sm font-black">◀</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function selectGame(gameId) {
+      tone(520, 0.05);
+      const found = GAMES.find(g => g.id === gameId);
+      if (found) selection.game = found;
+      const heading = document.getElementById('leagues-heading');
+      if (heading) heading.textContent = `اختر البطولة • ${selection.game.name}`;
+      openView('view-leagues');
+    }
+
+    function selectLeague(leagueKey) {
+      tone(560, 0.05);
+      if (LEAGUES[leagueKey]) selection.leagueKey = leagueKey;
+      const lg = LEAGUES[selection.leagueKey];
+      const sub = document.getElementById('modes-sub');
+      if (sub) sub.textContent = `${selection.game.icon} ${selection.game.name} • ${lg.flag} ${lg.name}`;
+      openView('view-modes');
+    }
+  </script>
+</body>
+</html>
